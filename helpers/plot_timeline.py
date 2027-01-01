@@ -123,10 +123,9 @@ def plot_warp_states(action, rows, cols, top):
     if result is None:
         return []
     span, shares = result
-    order = sorted(shares, key=lambda r: -sum(shares[r]))[:top]
     out = [f"\n----- warp states over the kernel: share of the timed warp samples per reason, "
            f"{span / 1e3:.1f} us (its own time axis) -----"]
-    for reason in order:
+    for reason in list(shares)[:top]:
         out.extend(ascii_plot(shares[reason], f"stall reason: {reason}", rows, cols))
     return out
 
