@@ -478,7 +478,7 @@ def warp_state_timeline(action, buckets):
     """Stall reasons over the kernel's run, from its timed warp samples (PmSampling).
 
     Returns (span_ns, {reason: [share of the samples in each time bucket]}), or None
-    when the report has no timed warp samples.
+    when the report has no timed warp samples. Reasons are ordered by total sample count.
     """
     samples = action.timed_warp_samples()
     if not samples:
@@ -492,7 +492,9 @@ def warp_state_timeline(action, buckets):
         totals[b] += 1
         reason = names.get(s["stall_reason"], str(s["stall_reason"]))
         counts.setdefault(reason, [0] * buckets)[b] += 1
-    return span, {r: [c / t if t else 0.0 for c, t in zip(cs, totals)] for r, cs in counts.items()}
+    # A sparse bucket and a busy one can both show 100% for different reasons.
+    ranked = sorted(counts.items(), key=lambda item: sum(item[1]), reverse=True)
+    return span, {r: [c / t if t else 0.0 for c, t in zip(cs, totals)] for r, cs in ranked}
 
 
 # --- Inlined source lines (for CUTLASS/CuTe-style kernels) ---------------------
